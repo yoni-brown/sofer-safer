@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sefaria Search</title>
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=sentient@400,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f2e8;
+      --ink: #24180c;
+      --ink-soft: rgba(36, 24, 12, 0.72);
+      --ink-mute: rgba(36, 24, 12, 0.48);
+      --accent: #8a4a1a;
+    }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: 'Sentient', Georgia, serif; font-size: 18px; line-height: 1.5;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 560px; padding: 48px 32px; text-align: center; }
+    h1 { font-size: 32px; font-weight: 500; margin: 0 0 12px; letter-spacing: -0.01em; }
+    .state { color: var(--ink-mute); font-size: 13px; letter-spacing: 0.18em;
+             text-transform: uppercase; margin: 32px 0; min-height: 1em; }
+    .dots::after {
+      content: '.'; display: inline-block; width: 1.2em; text-align: left;
+      animation: dots 1.4s steps(3, end) infinite;
+    }
+    @keyframes dots {
+      0%{content:'.'} 33%{content:'..'} 66%{content:'...'} 100%{content:'.'}
+    }
+    a.button {
+      display: inline-block; padding: 14px 28px; margin-top: 16px;
+      background: var(--accent); color: var(--bg);
+      text-decoration: none; font-size: 15px; letter-spacing: 0.08em;
+      text-transform: uppercase; border-radius: 2px;
+      transition: opacity 0.15s ease;
+    }
+    a.button:hover { opacity: 0.88; }
+    .hint { color: var(--ink-mute); font-size: 13px; margin-top: 24px; line-height: 1.6; }
+    .hint code { background: rgba(36,24,12,0.06); padding: 2px 6px; border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sefaria Search</h1>
+    <div id="state" class="state">checking<span class="dots"></span></div>
+    <div id="actions"></div>
+    <div id="hint" class="hint"></div>
+  </main>
+
+  <script>
+    // EDIT ME: set to your stable codespace + forwarded URLs ---------------
+    const FORWARDED = "https://vigilant-sniffle-x5j46q55x7v4cp57-5000.app.github.dev";
+    const CODESPACE = "https://github.com/codespaces/vigilant-sniffle-x5j46q55x7v4cp57";
+    // ----------------------------------------------------------------------
+
+    const stateEl = document.getElementById('state');
+    const actionsEl = document.getElementById('actions');
+    const hintEl = document.getElementById('hint');
+
+    async function isAlive(timeoutMs = 3500) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const r = await fetch(`${FORWARDED}/ping`, { signal: ctrl.signal, cache: 'no-store' });
+        if (!r.ok) return false;
+        const d = await r.json().catch(() => null);
+        return !!(d && d.ok);
+      } catch {
+        return false;
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    function show(state, actions = '', hint = '') {
+      stateEl.innerHTML = state;
+      actionsEl.innerHTML = actions;
+      hintEl.innerHTML = hint;
+    }
+
+    async function boot() {
+      show('checking<span class="dots"></span>');
+      if (await isAlive()) {
+        show('ready — opening');
+        location.replace(FORWARDED);
+        return;
+      }
+
+      // Asleep. Offer a "wake" button that opens the codespace in a new tab,
+      // and start polling so we can redirect this tab once the server responds.
+      show(
+        'codespace is asleep',
+        `<a class="button" href="${CODESPACE}" target="_blank" rel="noopener"
+             onclick="startPolling()">wake it</a>`,
+        `opens the codespace in a new tab; it auto-starts the server.<br>` +
+        `this tab will redirect on its own when ready.<br>` +
+        `(takes about 30–60 seconds.)`
+      );
+      // Also poll passively in case the user already woke it elsewhere.
+      pollOnce(20);
+    }
+
+    let polling = false;
+    async function startPolling() {
+      if (polling) return;
+      polling = true;
+      pollOnce(120);
+    }
+
+    async function pollOnce(attemptsLeft) {
+      if (attemptsLeft <= 0) {
+        show('still waiting<span class="dots"></span>',
+             `<a class="button" href="${FORWARDED}">open anyway</a>`,
+             `if it’s not responding, the codespace quota may be exhausted.`);
+        polling = false;
+        return;
+      }
+      if (polling || attemptsLeft === 20) {  // 20-case is the passive path
+        show(`waiting for server<span class="dots"></span>`,
+             actionsEl.innerHTML, hintEl.innerHTML);
+      }
+      if (await isAlive(2500)) {
+        show('ready — opening');
+        location.replace(FORWARDED);
+        return;
+      }
+      setTimeout(() => pollOnce(attemptsLeft - 1), 3000);
+    }
+
+    boot();
+  </script>
+</body>
+</html>

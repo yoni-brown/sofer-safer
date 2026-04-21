@@ -1,0 +1,21 @@
+{
+  "name": "Sefaria Search",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
+
+  "postStartCommand": "bash rag/start.sh",
+
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": {
+      "label": "Sefaria Search",
+      "visibility": "public",
+      "onAutoForward": "silent"
+    }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": []
+    }
+  }
+}

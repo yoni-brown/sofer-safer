@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Large downloaded / generated data — these are multi-GB and not suitable for git.
+# See rag/README.md for how to rebuild them from sefaria-export (public GCS bucket).
+sefaria-data/
+rag-data/
+Sefaria-Export/
+google-cloud-sdk/
+
+# Runtime
+rag/server.log
+rag/*.pid
+
+# Claude Code / local tooling
+.claude/
+
+# Editor cruft
+.DS_Store
+*.swp
+
+# User-supplied Hebrew font. Many fonts forbid redistribution; keep out of the
+# public repo. The README in rag/web/fonts/ tells a deployer how to drop in
+# their own file.
+rag/web/fonts/*
+!rag/web/fonts/README.md

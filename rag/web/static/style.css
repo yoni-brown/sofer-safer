@@ -1,0 +1,274 @@
+/* ---- fonts ------------------------------------------------------------ */
+/* Sentient (English): served from Fontshare via <link> in index.html. */
+
+/* Hebrew: drop your .woff2 (or .woff / .ttf / .otf) into
+   rag/web/fonts/hebrew.woff2 and this will pick it up. */
+@font-face {
+  font-family: 'HebrewBody';
+  src: url('/fonts/hebrew.woff2') format('woff2'),
+       url('/fonts/hebrew.woff')  format('woff'),
+       url('/fonts/hebrew.ttf')   format('truetype'),
+       url('/fonts/hebrew.otf')   format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---- palette & base --------------------------------------------------- */
+:root {
+  --bg:        #f7f2e8;   /* cream white */
+  --ink:       #24180c;   /* warm near-black */
+  --ink-soft:  rgba(36, 24, 12, 0.72);
+  --ink-mute:  rgba(36, 24, 12, 0.48);
+  --rule:      rgba(36, 24, 12, 0.10);
+  --accent:    #8a4a1a;   /* warm oxide */
+  --accent-s:  rgba(138, 74, 26, 0.18);
+
+  --serif-en:  'Sentient', 'Iowan Old Style', 'Palatino', Georgia, serif;
+  --serif-he:  'HebrewBody', 'Frank Ruehl Libre', 'David Libre',
+               'SBL Hebrew', 'Times New Roman', serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif-en);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection { background: var(--accent-s); }
+
+main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 32px 28px 160px;
+  min-height: 100vh;
+}
+
+/* ---- input zone -------------------------------------------------------- */
+#input-zone {
+  padding-top: 30vh;
+  transition: padding-top 0.55s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+body.has-results #input-zone {
+  padding-top: 12vh;
+}
+
+.mode-toggle {
+  text-align: center;
+  margin-bottom: 18px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  user-select: none;
+}
+
+.mode-btn {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--ink-mute);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.mode-btn:hover { color: var(--ink-soft); }
+.mode-btn.active { color: var(--ink); }
+
+.mode-sep {
+  display: inline-block;
+  padding: 0 6px;
+  opacity: 0.4;
+}
+
+.prompt {
+  text-align: center;
+  padding: 0 4px;
+}
+
+#q {
+  width: 100%;
+  max-width: 620px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-family: var(--serif-en);
+  font-size: 36px;
+  font-weight: 400;
+  color: var(--ink);
+  text-align: center;
+  letter-spacing: -0.015em;
+  caret-color: var(--accent);
+  padding: 8px 0;
+  line-height: 1.2;
+  animation: caret-pulse 1.05s ease-in-out infinite;
+}
+
+/* A subtle pulse that modulates the caret intensity (browser blink stays on top). */
+@keyframes caret-pulse {
+  0%, 100% { caret-color: var(--accent); }
+  50%      { caret-color: rgba(138, 74, 26, 0.25); }
+}
+
+#q::placeholder { color: transparent; }
+
+.hint {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  transition: opacity 0.4s ease;
+}
+body.has-query .hint { opacity: 0; }
+body.has-results .hint { display: none; }
+
+/* ---- status / spinner ------------------------------------------------- */
+#status {
+  margin: 48px auto 0;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+#status .status-time {
+  margin-left: 12px;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+#status.hidden { display: none; }
+.dots::after {
+  content: '.';
+  display: inline-block;
+  animation: dots 1.4s steps(3, end) infinite;
+  width: 1.2em;
+  text-align: left;
+}
+@keyframes dots {
+  0%   { content: '.'; }
+  33%  { content: '..'; }
+  66%  { content: '...'; }
+  100% { content: '.'; }
+}
+
+.counter {
+  margin: 32px 8px 48px;
+  padding: 18px 22px;
+  background: rgba(138, 74, 26, 0.05);
+  border-left: 2px solid var(--accent);
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.6;
+  font-style: italic;
+}
+
+/* ---- results ---------------------------------------------------------- */
+.group-label {
+  margin: 56px 0 24px;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 10px;
+}
+.group-label.contradict { color: var(--accent); border-bottom-color: var(--accent-s); }
+
+.hit {
+  padding: 28px 0 36px;
+  border-bottom: 1px solid var(--rule);
+}
+.hit:last-child { border-bottom: none; }
+
+.hit-head {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ink-mute);
+}
+.hit-ref {
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.hit-ref:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.hit-cats {
+  font-style: italic;
+  opacity: 0.75;
+}
+.hit-score {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.hit-note {
+  color: var(--accent);
+  font-style: italic;
+  font-size: 14px;
+  margin: 6px 0 14px;
+}
+
+.hit-he {
+  font-family: var(--serif-he);
+  font-size: 26px;
+  line-height: 1.85;
+  direction: rtl;
+  text-align: right;
+  color: var(--ink);
+  margin-bottom: 14px;
+  letter-spacing: 0.005em;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.hit-en-version {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 6px;
+  font-style: italic;
+}
+
+.hit-en {
+  font-family: var(--serif-en);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.hit-en em, .hit-he em { font-style: italic; }
+
+/* Minor screen sizes */
+@media (max-width: 640px) {
+  main { padding: 24px 20px 120px; }
+  #q { font-size: 28px; }
+  .hit-he { font-size: 22px; line-height: 1.8; }
+  .hit-en { font-size: 16px; }
+}
